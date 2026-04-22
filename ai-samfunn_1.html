@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI & Verden — Kunstig intelligens og dens påvirkning</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e0e0e;
+    --paper: #f5f0e8;
+    --accent: #c8402a;
+    --sage: #4a6741;
+    --steel: #2d3f5c;
+    --muted: #8a8070;
+    --warm-white: #faf7f2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    mix-blend-mode: multiply;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .nav-links a:hover { opacity: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 8rem 4rem 6rem;
+    position: relative;
+  }
+
+  .hero-left::after {
+    content: 'AI';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(10rem, 20vw, 18rem);
+    font-weight: 900;
+    color: rgba(255,255,255,0.04);
+    line-height: 1;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .hero-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  .hero-h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900;
+    color: var(--warm-white);
+    line-height: 1.08;
+    margin-bottom: 2rem;
+  }
+
+  .hero-h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    color: rgba(245,240,232,0.55);
+    font-size: 1rem;
+    line-height: 1.75;
+    max-width: 380px;
+  }
+
+  .hero-right {
+    background: var(--warm-white);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+  }
+
+  .hero-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--muted);
+    border: 2px solid var(--muted);
+    margin-bottom: 3rem;
+  }
+
+  /* ── HERO STAT CLICKABLE ── */
+  .hero-stat {
+    background: var(--warm-white);
+    padding: 2rem 1.5rem;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-stat::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+
+  .hero-stat:hover { background: #f0ebe0; transform: translateY(-2px); }
+  .hero-stat:hover::after { transform: scaleX(1); }
+
+  .hero-stat-hint {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-top: 0.4rem;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .hero-stat:hover .hero-stat-hint { opacity: 1; }
+
+  .hero-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .hero-stat-num span { color: var(--accent); }
+
+  .hero-stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .hero-scroll {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .hero-scroll:hover { color: var(--ink); }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: currentColor;
+    transition: width 0.3s;
+  }
+
+  .hero-scroll:hover .scroll-line { width: 70px; }
+
+  /* ── SECTIONS ── */
+  section { position: relative; }
+
+  .section-intro {
+    padding: 7rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding-top: 0.5rem;
+  }
+
+  .section-label.red { color: var(--accent); }
+  .section-label.green { color: var(--sage); }
+  .section-label.blue { color: var(--steel); }
+
+  .section-body h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-body p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #3a3530;
+    margin-bottom: 1.2rem;
+  }
+
+  /* ── CARDS GRID ── */
+  .cards-section {
+    background: var(--ink);
+    padding: 6rem 3rem;
+  }
+
+  .cards-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .cards-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid rgba(245,240,232,0.15);
+    padding-bottom: 2rem;
+  }
+
+  .cards-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--warm-white);
+  }
+
+  .cards-header p {
+    color: rgba(245,240,232,0.4);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .card {
+    background: var(--ink);
+    padding: 2.5rem 2rem;
+    transition: background 0.3s, transform 0.25s, box-shadow 0.25s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%;
+    height: 3px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .card.red::before { background: var(--accent); }
+  .card.green::before { background: var(--sage); }
+  .card.blue::before { background: var(--steel); }
+
+  .card:hover { background: #1a1a1a; transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
+  .card:hover::before { transform: scaleX(1); }
+
+  /* Read more hint on card */
+  .card-read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: rgba(245,240,232,0.3);
+    transition: color 0.3s, gap 0.3s;
+  }
+
+  .card:hover .card-read-more {
+    color: rgba(245,240,232,0.75);
+    gap: 0.7rem;
+  }
+
+  .card-read-more svg {
+    transition: transform 0.3s;
+  }
+
+  .card:hover .card-read-more svg {
+    transform: translateX(4px);
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(6px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: #111;
+    border: 1px solid rgba(245,240,232,0.12);
+    max-width: 560px;
+    width: 100%;
+    padding: 3rem;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1.2rem; right: 1.2rem;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(245,240,232,0.5);
+    width: 32px; height: 32px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .modal-close:hover {
+    border-color: rgba(255,255,255,0.4);
+    color: var(--warm-white);
+  }
+
+  .modal-icon { font-size: 2.2rem; margin-bottom: 1rem; display: block; }
+
+  .modal-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .modal-tag.red { color: var(--accent); }
+  .modal-tag.green { color: var(--sage); }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--warm-white);
+    margin-bottom: 1.2rem;
+    line-height: 1.2;
+  }
+
+  .modal p {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: rgba(245,240,232,0.65);
+    margin-bottom: 0.9rem;
+  }
+
+  .modal-divider {
+    border: none;
+    border-top: 1px solid rgba(245,240,232,0.1);
+    margin: 1.5rem 0;
+  }
+
+  .modal-fact {
+    background: rgba(255,255,255,0.04);
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.2rem;
+    font-size: 0.88rem;
+    color: rgba(245,240,232,0.7);
+    line-height: 1.6;
+  }
+
+  .modal-fact.green { border-color: var(--sage); }
+
+  .card-icon {
+    font-size: 2rem;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--warm-white);
+    margin-bottom: 0.8rem;
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: rgba(245,240,232,0.5);
+  }
+
+  /* ── FULL BLEED QUOTE ── */
+  .quote-section {
+    background: var(--accent);
+    padding: 6rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quote-section::before {
+    content: '"';
+    position: absolute;
+    top: -2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 20rem;
+    color: rgba(0,0,0,0.08);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--warm-white);
+    max-width: 900px;
+    margin: 0 auto 1.5rem;
+    line-height: 1.45;
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote-source {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.65);
+    font-weight: 500;
+  }
+
+  /* ── TWO-COLUMN CONTENT ── */
+  .two-col {
+    padding: 6rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .two-col-visual {
+    position: relative;
+  }
+
+  .visual-box {
+    aspect-ratio: 4/5;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .visual-bg {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--sage) 0%, #2a4a25 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8rem;
+  }
+
+  .visual-bg.dark {
+    background: linear-gradient(135deg, var(--steel) 0%, #1a2a40 100%);
+  }
+
+  .visual-caption {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    background: rgba(14,14,14,0.8);
+    backdrop-filter: blur(8px);
+    padding: 1rem 1.2rem;
+  }
+
+  .visual-caption p {
+    font-size: 0.8rem;
+    color: rgba(245,240,232,0.7);
+    letter-spacing: 0.05em;
+    line-height: 1.5;
+  }
+
+  .two-col-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  .two-col-text p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #3a3530;
+    margin-bottom: 1rem;
+  }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    padding: 1.2rem 1.5rem;
+    background: rgba(200,64,42,0.06);
+    margin: 1.5rem 0;
+  }
+
+  .callout.green {
+    border-color: var(--sage);
+    background: rgba(74,103,65,0.06);
+  }
+
+  .callout.blue {
+    border-color: var(--steel);
+    background: rgba(45,63,92,0.06);
+  }
+
+  .callout p {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink) !important;
+    line-height: 1.6;
+  }
+
+  /* ── DIVIDER ── */
+  .rule {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 3rem;
+    border: none;
+    border-top: 1px solid rgba(14,14,14,0.12);
+  }
+
+  /* ── TIMELINE ── */
+  .timeline-section {
+    padding: 6rem 3rem;
+    background: var(--warm-white);
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .timeline-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .timeline-header {
+    margin-bottom: 4rem;
+  }
+
+  .timeline-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--ink);
+  }
+
+  .timeline-item {
+    padding: 2.5rem 2rem;
+    border-right: 1px solid var(--ink);
+    position: relative;
+  }
+
+  .timeline-item:last-child { border-right: none; }
+
+  .timeline-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(14,14,14,0.1);
+    line-height: 1;
+    margin-bottom: 0.8rem;
+  }
+
+  .timeline-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-text {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: #3a3530;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    padding: 5rem 3rem 3rem;
+    color: rgba(245,240,232,0.5);
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 4rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(245,240,232,0.1);
+    margin-bottom: 2rem;
+  }
+
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--warm-white);
+    margin-bottom: 1rem;
+  }
+
+  .footer-desc {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    max-width: 300px;
+  }
+
+  .footer-col h4 {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--warm-white);
+    font-weight: 500;
+    margin-bottom: 1.2rem;
+  }
+
+  .footer-col ul { list-style: none; }
+
+  .footer-col li {
+    font-size: 0.85rem;
+    margin-bottom: 0.6rem;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .footer-col li:hover { color: var(--warm-white); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+
+  /* ── VIDEO SECTION ── */
+  .video-section {
+    background: var(--ink);
+    padding: 6rem 3rem;
+    border-top: 1px solid rgba(245,240,232,0.08);
+  }
+
+  .video-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .video-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: end;
+    margin-bottom: 2.5rem;
+  }
+
+  .video-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 700;
+    color: var(--warm-white);
+    line-height: 1.2;
+  }
+
+  .video-header p {
+    color: rgba(245,240,232,0.45);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .video-wrap {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border: 1px solid rgba(245,240,232,0.1);
+  }
+
+  .video-wrap iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none;
+  }
+
+  @media (max-width: 900px) {
+    .video-header { grid-template-columns: 1fr; gap: 1rem; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-left > * {
+    animation: fadeUp 0.9s ease both;
+  }
+
+  .hero-tag { animation-delay: 0.1s; }
+  .hero-h1  { animation-delay: 0.25s; }
+  .hero-desc { animation-delay: 0.4s; }
+
+  .hero-right > * {
+    animation: fadeUp 0.9s ease both;
+    animation-delay: 0.55s;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 8rem 2rem 4rem; min-height: 60vh; }
+    .hero-right { padding: 3rem 2rem; }
+    .hero-stat-grid { grid-template-columns: 1fr 1fr; }
+    .section-intro { grid-template-columns: 1fr; gap: 1rem; padding: 4rem 2rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; gap: 2.5rem; padding: 4rem 2rem; }
+    .timeline { grid-template-columns: 1fr 1fr; }
+    .timeline-item { border-bottom: 1px solid var(--ink); }
+    .footer-top { grid-template-columns: 1fr; gap: 2rem; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AI & Verden</div>
+  <ul class="nav-links">
+    <li><a href="#samfunn">Samfunn</a></li>
+    <li><a href="#individ">Individ</a></li>
+    <li><a href="#natur">Natur</a></li>
+    <li><a href="#fremtid">Fremtid</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-tag">Kunstig intelligens — 2026</span>
+    <h1 class="hero-h1">En teknologi<br>som <em>forandrer</em><br>alt</h1>
+    <p class="hero-desc">Fra arbeidsliv til skoger, fra identitet til klima — AI omformer verden raskere enn vi klarer å forstå det. Her ser vi nærmere på hva det egentlig betyr.</p>
+  </div>
+  <div class="hero-right">
+    <div class="hero-stat-grid">
+      <div class="hero-stat" onclick="openModal('stat_jobber')">
+        <div class="hero-stat-num">85<span>M</span></div>
+        <div class="hero-stat-label">jobber truet innen 2030</div>
+        <div class="hero-stat-hint">Les mer →</div>
+      </div>
+      <div class="hero-stat" onclick="openModal('stat_energi')">
+        <div class="hero-stat-num">10<span>x</span></div>
+        <div class="hero-stat-label">vekst i AI-energibruk</div>
+        <div class="hero-stat-hint">Les mer →</div>
+      </div>
+      <div class="hero-stat" onclick="openModal('stat_unge')">
+        <div class="hero-stat-num">97<span>%</span></div>
+        <div class="hero-stat-label">av unge bruker AI daglig</div>
+        <div class="hero-stat-hint">Les mer →</div>
+      </div>
+      <div class="hero-stat" onclick="openModal('stat_klima')">
+        <div class="hero-stat-num">2,4<span>Gt</span></div>
+        <div class="hero-stat-label">CO₂ AI kan kutte årlig innen 2030</div>
+        <div class="hero-stat-hint">Les mer →</div>
+      </div>
+    </div>
+    <a href="#samfunn" class="hero-scroll">
+      <span class="scroll-line"></span>
+      Les mer
+    </a>
+  </div>
+</section>
+
+<!-- SAMFUNN -->
+<section id="samfunn">
+  <div class="section-intro">
+    <span class="section-label red">01 — Samfunn</span>
+    <div class="section-body">
+      <h2>Hvordan AI omformer samfunnet vårt</h2>
+      <p>Kunstig intelligens er ikke lenger et fremtidsscenario — det er en levende kraft som allerede omstrukturerer arbeidsmarkedet, rettsvesenet, helsevesenet og demokratiet. I 2026 bestemmer algoritmer hvem som får lån, hvilken nyhet du ser, og hvem som slipper ut av fengsel.</p>
+      <p>Maktkonsentrasjonen er et sentralt problem. Et fåtall teknologiselskaper — i all hovedsak amerikanske og kinesiske — kontrollerer de mest innflytelsesrike systemene. Det reiser spørsmål om nasjonal suverenitet, regulering og hvem som egentlig bestemmer over teknologien som former hverdagen vår.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DARK CARDS -->
+<div class="cards-section" id="individ">
+  <div class="cards-inner">
+    <div class="cards-header">
+      <h2>Samfunnets tre lag</h2>
+      <p>02 — Individ</p>
+    </div>
+    <div class="cards-grid">
+      <div class="card red" onclick="openModal('arbeid')">
+        <span class="card-icon">🏭</span>
+        <h3>Arbeid & Økonomi</h3>
+        <p>AI automatiserer rutineoppgaver i raskt tempo. Mange yrker forsvinner, nye oppstår — men ikke alltid for de samme menneskene. Fagarbeidere, regnskapsførere og kundeserviceansatte er blant de mest utsatte.</p>
+        <span class="card-read-more">Les mer <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="card red" onclick="openModal('bias')">
+        <span class="card-icon">⚖️</span>
+        <h3>Rettferdighet & Bias</h3>
+        <p>AI-systemer er ikke nøytrale. De gjenspeiler skjevhetene i dataen de er trent på. Studier viser at ansiktsgjenkjenning feilidentifiserer mørkhudede opp til 34 ganger oftere enn lyshudede.</p>
+        <span class="card-read-more">Les mer <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="card red" onclick="openModal('demokrati')">
+        <span class="card-icon">🗳️</span>
+        <h3>Demokrati & Informasjon</h3>
+        <p>Deepfakes, desinformasjon og algoritmisk polarisering utfordrer selve grunnlaget for demokratiet. Evnen til å skille fakta fra fiksjon er blitt en kritisk samfunnskompetanse.</p>
+        <span class="card-read-more">Les mer <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="card green" onclick="openModal('helse')">
+        <span class="card-icon">🏥</span>
+        <h3>Helsevesen</h3>
+        <p>AI diagnostiserer kreft tidligere enn radiologer, akselererer legemiddeloppdagelse og personaliserer behandling. WHO anslår at AI kan redde millioner av liv i lavinntektsland der leger er knappe.</p>
+        <span class="card-read-more">Les mer <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="card green" onclick="openModal('utdanning')">
+        <span class="card-icon">🎓</span>
+        <h3>Utdanning</h3>
+        <p>Personalisert læring kan tilpasses hvert enkelt barn. Elever i avsidesliggende strøk kan få tilgang til verdens beste undervisning. Men ulikhet i digital tilgang risikerer å forsterke eksisterende skiller.</p>
+        <span class="card-read-more">Les mer <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="card green" onclick="openModal('vitenskap')">
+        <span class="card-icon">🔬</span>
+        <h3>Vitenskap</h3>
+        <p>AlphaFold løste proteinfoldeproblemet som hadde stått uløst i 50 år. AI akselererer forskning innen klimavitenskap, materialvitenskap og astrofysikk på måter som ikke var mulig før.</p>
+        <span class="card-read-more">Les mer <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OVERLAY -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <span class="modal-icon" id="modalIcon"></span>
+    <span class="modal-tag" id="modalTag"></span>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const modalData = {
+  stat_jobber: {
+    icon: '🏭',
+    tag: 'Arbeidsmarkedet',
+    tagClass: 'red',
+    title: '85 millioner jobber truet innen 2030',
+    body: `
+      <p>Ifølge World Economic Forums <em>Future of Jobs Report</em> fra 2023 vil automatisering og kunstig intelligens erstatte rundt 85 millioner stillinger globalt innen 2030. Samtidig forventes det at 97 millioner nye roller vil oppstå — men de krever annen kompetanse enn jobbene som forsvinner.</p>
+      <p>Yrker med høy andel rutineoppgaver er mest utsatt: regnskapsmedarbeidere, kundeserviceoperatører, databehandlere og standardiserte tekstforfatterjobber.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact">💡 I Norge er omstillingsberedskapen relativt god, men Statistisk sentralbyrå (SSB) anslår at rundt 33 prosent av norske arbeidsplasser har høy automatiseringsrisiko på sikt.</div>
+    `
+  },
+  stat_energi: {
+    icon: '⚡',
+    tag: 'Energi & Klima',
+    tagClass: 'red',
+    title: 'Tidobling av AI-energibruk',
+    body: `
+      <p>Det internasjonale energibyrået (IEA) anslår at datasentre og AI-systemer kan fordoble sitt globale strømforbruk innen 2026. Trening av én enkelt stor språkmodell kan forbruke like mye energi som fem vanlige biler bruker i løpet av sin levetid.</p>
+      <p>Googles egne klimarapporter viser at selskapets CO₂-utslipp økte med nesten 50 prosent fra 2023 til 2024 — i stor grad drevet av veksten i AI-infrastruktur.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact">💡 Microsoft, Google og Meta investerer milliardbeløp i kjernekraft og fornybar energi for å møte datasentrenes voksende energibehov. Det er et kappløp mot klokken.</div>
+    `
+  },
+  stat_unge: {
+    icon: '📱',
+    tag: 'Unge & AI',
+    tagClass: 'red',
+    title: '97 prosent av unge bruker AI daglig',
+    body: `
+      <p>En undersøkelse fra 2024 gjennomført blant studenter i OECD-land viser at nær ni av ti unge mellom 16 og 25 år bruker AI-verktøy — som ChatGPT, Copilot eller Gemini — jevnlig i hverdagen. Blant norske elever på videregående bruker over halvparten AI til skolearbeid ukentlig.</p>
+      <p>Bruken spenner fra leksehjelp og skrivestøtte til underholdning, mental helse-støtte og karriereveiledning. Grensen mellom hva eleven selv produserer og hva AI produserer, viskes raskt ut.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact">💡 Psykologer advarer mot at unge i stadig større grad søker emosjonell støtte hos AI-chatboter fremfor venner, foreldre eller fagpersoner — noe som kan hemme utviklingen av sosiale ferdigheter.</div>
+    `
+  },
+  stat_klima: {
+    icon: '🌍',
+    tag: 'AI og klimaet',
+    tagClass: 'green',
+    title: '2,4 milliarder tonn CO₂ kan kuttes med AI',
+    body: `
+      <p>En rapport fra Boston Consulting Group (BCG) og Google fra 2023 anslår at AI-teknologi kan bidra til å redusere de globale klimagassutslippene med 2,4 milliarder tonn CO₂-ekvivalenter per år innen 2030 — tilsvarende hele Europas samlede utslipp fra transport.</p>
+      <p>De største gevinstene ligger i optimalisering av energinett og fornybar kraftproduksjon, presisjonslandbruk som reduserer overforbruk av gjødsel og vann, mer energieffektiv industri og bedre klimamodellering som gir bedre politiske beslutninger.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact green">💡 AI-drevne værvarslingssystemer som DeepMind's GraphCast er allerede mer presise enn tradisjonelle meteorologimodeller — og kan varsle ekstremvær opptil ti dager i forveien.</div>
+    `
+  },
+  arbeid: {
+    icon: '🏭',
+    tag: 'Arbeid & Økonomi',
+    tagClass: 'red',
+    title: 'Hva skjer med jobbene våre?',
+    body: `
+      <p>World Economic Forum anslår at AI og automatisering vil erstatte rundt 85 millioner jobber globalt innen 2030 — men samtidig skape 97 millioner nye. Problemet er at de nye jobbene krever annen kompetanse enn de som forsvinner.</p>
+      <p>Yrker med høy grad av rutineoppgaver er mest sårbare: regnskapsfører, kundeservicemedarbeider, dataregistrering, tekstforfatter for standardinnhold og visse typer juridisk arbeid.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact">💡 Yrker som krever empati, fysisk tilstedeværelse og kompleks kreativ tenkning er foreløpig tryggere — men ingen bransje er helt upåvirket.</div>
+      <p style="margin-top:1rem;">Norge har et godt utgangspunkt takket være høy utdanning og fleksibelt arbeidsliv, men omstillingen krever aktiv politikk for omskolering og sosial sikkerhet.</p>
+    `
+  },
+  bias: {
+    icon: '⚖️',
+    tag: 'Rettferdighet & Skjevhet',
+    tagClass: 'red',
+    title: 'Når algoritmer diskriminerer',
+    body: `
+      <p>AI-systemer lærer av historiske data — og historien er full av diskriminering. Resultatet er systemer som utilsiktet reproduserer og forsterker ulikhet.</p>
+      <p>COMPAS-algoritmen, som brukes i amerikanske domstoler for å vurdere tilbakefallsrisiko, ble funnet å feilvurdere svarte fanger som høyrisiko nesten dobbelt så ofte som hvite fanger.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact">💡 MIT-forsker Joy Buolamwini fant at kommersielle ansiktsgjenkjenningssystemer hadde opptil 34,7 prosent feilrate for mørkhudede kvinner — mot under 1 prosent for lyshudede menn.</div>
+      <p style="margin-top:1rem;">Løsningen krever mangfoldig treningsdata, sammensatte team og uavhengige revisjoner av AI-systemer som brukes i kritiske beslutningsprosesser.</p>
+    `
+  },
+  demokrati: {
+    icon: '🗳️',
+    tag: 'Demokrati & Informasjon',
+    tagClass: 'red',
+    title: 'Sannhetens krise i AI-alderen',
+    body: `
+      <p>Generativ AI gjør det mulig å produsere overbevisende dypfalsker (deepfakes), syntetiske stemmer og falske nyhetsartikler i industriell skala. Skillene mellom ekte og falskt innhold viskes ut.</p>
+      <p>Algoritmiske anbefalingssystemer på sosiale medier er utformet for engasjement — og sinne og frykt driver mer engasjement enn nøytrale fakta. Det skaper ekkokamre og polarisering.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact">💡 Forskning fra MIT viser at falske nyheter spres seks ganger raskere enn sanne nyheter på sosiale plattformer — og AI-generert innhold akselererer dette ytterligere.</div>
+      <p style="margin-top:1rem;">Medieopplæring, kildekritikk og teknisk merking av AI-generert innhold er blant de viktigste tiltakene fremover.</p>
+    `
+  },
+  helse: {
+    icon: '🏥',
+    tag: 'Helsevesen',
+    tagClass: 'green',
+    title: 'AI som livredder',
+    body: `
+      <p>AI-modeller som Google DeepMinds AlphaFold og Med-PaLM 2 representerer et paradigmeskifte i medisin. AlphaFold har kartlagt strukturen til over 200 millioner proteiner — et arbeid som ville ha tatt menneskelige forskere tusenvis av år.</p>
+      <p>Innen bildetolkning overgår AI nå erfarne radiologer i oppdagelse av brystkreft, lungekreft og visse øyensykdommer — med færre falske negative og raskere diagnoser.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact green">💡 WHO anslår at 4,5 milliarder mennesker mangler tilgang til grunnleggende helsetjenester. AI kan bidra til å demokratisere diagnostikk i ressurssvake regioner via mobiltelefon.</div>
+      <p style="margin-top:1rem;">Utfordringene handler om personvern, ansvar og tillit: Hvem er ansvarlig når en AI stiller feil diagnose? Og hvem eier helsedata?</p>
+    `
+  },
+  utdanning: {
+    icon: '🎓',
+    tag: 'Utdanning',
+    tagClass: 'green',
+    title: 'Fremtidens klasserom',
+    body: `
+      <p>AI-veiledere kan tilpasse tempo, forklaringsstil og vanskelighetsgrad til hver enkelt elev i sanntid — noe ingen enkelt lærer kan gjøre for 30 elever samtidig. Khan Academys AI-veileder Khanmigo er et tidlig eksempel på dette.</p>
+      <p>Elever og studenter bruker allerede AI til å skrive oppgaver, og dette utfordrer tradisjonelle vurderingsformer. Skoler og universiteter må tenke nytt om hva de faktisk ønsker å måle.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact green">💡 Studier tyder på at elever som bruker AI-støttet læring kan tilegne seg stoff opptil to ganger raskere — men effekten avhenger i stor grad av hvordan AI brukes, ikke bare om den brukes.</div>
+      <p style="margin-top:1rem;">Den største risikoen er at det digitale skillet forsterkes: Velfungerende skoler med god teknologi og kompetente lærere får forspranget, mens andre henger etter.</p>
+    `
+  },
+  vitenskap: {
+    icon: '🔬',
+    tag: 'Vitenskap',
+    tagClass: 'green',
+    title: 'Vitenskapelig revolusjon',
+    body: `
+      <p>AlphaFold2 løste i 2020 ett av biologiens største problemer — proteinfolding — og ble tildelt Nobelprisen i kjemi i 2024. Det er et av de tydeligste eksemplene på at AI ikke bare støtter vitenskapen, men omdanner den.</p>
+      <p>Innen materialvitenskap hjelper AI til med å utforme nye materialer for batterier, solceller og superledere. Innen astrofysikk analyserer AI teleskopdata raskere enn noe menneske kan lese det.</p>
+      <hr class="modal-divider">
+      <div class="modal-fact green">💡 I 2023 brukte forskere AI til å oppdage et nytt antibiotikum (halichin) som er virksomt mot antibiotikaresistente bakterier — et gjennombrudd etter tiår med treg fremgang.</div>
+      <p style="margin-top:1rem;">Spørsmålet er ikke om AI vil revolusjonere vitenskapen — det gjør den allerede. Spørsmålet er hvordan forskningssamfunnet sikrer at gevinstene deles bredt.</p>
+    `
+  }
+};
+
+function openModal(id) {
+  const d = modalData[id];
+  document.getElementById('modalIcon').textContent = d.icon;
+  const tag = document.getElementById('modalTag');
+  tag.textContent = d.tag;
+  tag.className = 'modal-tag ' + d.tagClass;
+  document.getElementById('modalTitle').textContent = d.title;
+  document.getElementById('modalBody').innerHTML = d.body;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+<!-- QUOTE -->
+<div class="quote-section">
+  <p class="quote-text">Vi bygger noe vi ikke fullt ut forstår, med hastighet vi ikke fullt ut kontrollerer — og konsekvenser vi ikke fullt ut kan forutsi.</p>
+  <p class="quote-source">— Et gjennomgående tema i AI-etikk-debatten</p>
+</div>
+
+<!-- INDIVID -->
+<section>
+  <div class="two-col">
+    <div class="two-col-visual">
+      <div class="visual-box">
+        <div class="visual-bg" style="font-size: 6rem; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);">
+          <svg viewBox="0 0 200 200" width="65%" height="65%" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 18px rgba(100,160,255,0.35));">
+            <!-- Left hemisphere -->
+            <path d="M100 155 C70 155 45 140 35 118 C25 96 28 70 42 52 C52 38 68 30 82 28 C88 27 94 28 100 30" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Right hemisphere -->
+            <path d="M100 155 C130 155 155 140 165 118 C175 96 172 70 158 52 C148 38 132 30 118 28 C112 27 106 28 100 30" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Center divide -->
+            <path d="M100 30 C97 50 96 80 98 110 C99 130 100 145 100 155" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <!-- Left hemisphere folds -->
+            <path d="M55 65 C60 58 70 56 78 60 C85 64 87 74 82 80 C78 85 70 86 64 82" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M42 90 C48 84 58 82 66 86 C74 90 76 100 70 106 C65 111 56 112 49 108" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M46 118 C53 113 63 113 70 117 C77 122 77 132 71 137" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M60 48 C65 43 74 42 80 46" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Right hemisphere folds -->
+            <path d="M145 65 C140 58 130 56 122 60 C115 64 113 74 118 80 C122 85 130 86 136 82" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M158 90 C152 84 142 82 134 86 C126 90 124 100 130 106 C135 111 144 112 151 108" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M154 118 C147 113 137 113 130 117 C123 122 123 132 129 137" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M140 48 C135 43 126 42 120 46" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Stem / brainstem -->
+            <path d="M92 155 C90 162 89 170 91 175 C93 179 107 179 109 175 C111 170 110 162 108 155" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Glow dots (synapses) -->
+            <circle cx="72" cy="72" r="2.5" fill="rgba(120,180,255,0.8)"/>
+            <circle cx="55" cy="100" r="2" fill="rgba(120,180,255,0.6)"/>
+            <circle cx="128" cy="72" r="2.5" fill="rgba(120,180,255,0.8)"/>
+            <circle cx="145" cy="100" r="2" fill="rgba(120,180,255,0.6)"/>
+            <circle cx="100" cy="85" r="3" fill="rgba(180,210,255,0.5)"/>
+          </svg>
+        </div>
+        <div class="visual-caption">
+          <p>Psykologer advarer mot overavhengighet av AI-systemer for emosjonell støtte og beslutningstaking.</p>
+        </div>
+      </div>
+    </div>
+    <div class="two-col-text">
+      <span class="section-label red" style="display:block;margin-bottom:1rem;">02 — Enkeltmennesket</span>
+      <h2>Hva skjer med oss som individer?</h2>
+      <p>AI påvirker ikke bare jobbmarkedet — den former identitet, selvbilde og kognitive vaner. I 2026 anbefaler algoritmer hva vi ser, hører og tror, og erfaringshorisonten snevres inn for mange.</p>
+      <div class="callout">
+        <p>Studier viser at ung bruk av AI-drevne sosiale medier korrelerer med økt angst og redusert evne til kritisk tenkning — særlig blant tenåringer.</p>
+      </div>
+      <p>Samtidig åpner AI for nye former for kreativitet, tilgjengelighet og mestring. For mennesker med funksjonsnedsettelser kan AI være frigjørende — fra talestyring til automatisk teksting og bildetolkning.</p>
+      <p>Spørsmålet er ikke om AI vil forandre oss, men hvordan vi velger å la det forandre oss.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- NATUR -->
+<section id="natur">
+  <div class="two-col" style="padding-top: 4rem;">
+    <div class="two-col-text">
+      <span class="section-label green" style="display:block;margin-bottom:1rem;">03 — Naturen</span>
+      <h2>AIs fotavtrykk på planeten</h2>
+      <p>Trening av store AI-modeller bruker enorme mengder energi og vann. Ifølge målinger fra 2025 forbruker de største språkmodellene like mye strøm som mange tusen husstander — og energibehovet vokser raskt.</p>
+      <div class="callout green">
+        <p>Googles egne klimarapporter viser at selskapets CO₂-utslipp økte med nesten 50 prosent fra 2023 til 2024 — i stor grad på grunn av veksten i AI-infrastruktur og datasentre.</p>
+      </div>
+      <p>Men mynten har to sider. AI er også et kraftig verktøy for å bekjempe klimakrisen: optimalisering av energinett, presisjonslandbruk som reduserer sprøytemidler, overvåking av avskoging via satellittbilder og modellering av klimasystemer med enestående presisjon.</p>
+      <div class="callout green">
+        <p>AI-systemer hjelper allerede til med å oppdage ulovlig tømmerhogst i Amazonas i nær sanntid — noe som tidligere tok måneder med manuell analyse.</p>
+      </div>
+    </div>
+    <div class="two-col-visual">
+      <div class="visual-box">
+        <div class="visual-bg dark" style="font-size: 6rem; background: linear-gradient(135deg, #0a0f1e 0%, #0d1f3c 100%);">
+          <svg viewBox="0 0 200 200" width="70%" height="70%" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 22px rgba(30,100,200,0.5));">
+            <defs>
+              <radialGradient id="earthGrad" cx="38%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#4db8ff"/>
+                <stop offset="40%" stop-color="#1a7acc"/>
+                <stop offset="100%" stop-color="#0a3566"/>
+              </radialGradient>
+              <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="70%" stop-color="transparent"/>
+                <stop offset="100%" stop-color="rgba(30,100,220,0.3)"/>
+              </radialGradient>
+              <clipPath id="earthClip">
+                <circle cx="100" cy="100" r="72"/>
+              </clipPath>
+            </defs>
+            <!-- Ocean base -->
+            <circle cx="100" cy="100" r="72" fill="url(#earthGrad)"/>
+            <!-- Continents -->
+            <g clip-path="url(#earthClip)" fill="rgba(60,160,60,0.85)" stroke="rgba(40,120,40,0.4)" stroke-width="0.5">
+              <!-- Europe/Africa -->
+              <path d="M95 42 C98 40 104 41 107 44 C110 47 110 52 108 56 C106 60 103 62 105 66 C107 70 110 72 110 78 C110 84 107 88 104 92 C101 96 100 102 102 108 C104 114 104 120 101 124 C98 128 94 129 92 126 C90 123 90 118 88 114 C86 110 83 108 82 103 C81 98 83 93 86 89 C89 85 90 80 88 75 C86 70 84 65 85 60 C86 55 88 50 90 46 Z"/>
+              <!-- North America -->
+              <path d="M48 50 C52 46 58 45 63 47 C68 49 70 54 68 59 C66 64 62 66 60 71 C58 76 59 82 56 86 C53 90 48 92 45 88 C42 84 43 78 44 72 C45 66 44 60 46 54 Z"/>
+              <!-- South America -->
+              <path d="M62 110 C66 106 72 106 75 110 C78 114 77 120 74 125 C71 130 67 133 65 138 C63 143 64 148 61 150 C58 152 55 149 54 145 C53 141 55 136 56 131 C57 126 57 120 58 115 Z"/>
+              <!-- Asia -->
+              <path d="M118 44 C124 41 132 42 137 46 C142 50 143 57 140 62 C137 67 131 69 128 74 C125 79 126 85 122 89 C118 93 113 93 110 89 C107 85 108 79 110 74 C112 69 113 63 112 57 C111 51 113 47 118 44 Z"/>
+              <!-- Australia -->
+              <path d="M140 118 C145 114 152 115 156 119 C160 123 159 130 155 134 C151 138 145 138 141 134 C137 130 136 122 140 118 Z"/>
+            </g>
+            <!-- Ice caps -->
+            <ellipse cx="100" cy="32" rx="22" ry="8" fill="rgba(220,240,255,0.7)" clip-path="url(#earthClip)"/>
+            <ellipse cx="100" cy="168" rx="18" ry="6" fill="rgba(220,240,255,0.6)" clip-path="url(#earthClip)"/>
+            <!-- Atmosphere glow -->
+            <circle cx="100" cy="100" r="72" fill="url(#glowGrad)"/>
+            <!-- Specular highlight -->
+            <ellipse cx="78" cy="72" rx="18" ry="14" fill="rgba(255,255,255,0.09)" transform="rotate(-30 78 72)"/>
+            <!-- Outer atmosphere ring -->
+            <circle cx="100" cy="100" r="76" fill="none" stroke="rgba(80,160,255,0.25)" stroke-width="5"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(80,160,255,0.08)" stroke-width="4"/>
+          </svg>
+        </div>
+        <div class="visual-caption">
+          <p>Et enkelt datasenter kan forbruke like mye vann som 100 000 husstander — til kjøling av servere som driver AI-modeller.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="fremtid" class="timeline-section">
+  <div class="timeline-inner">
+    <div class="timeline-header">
+      <span class="section-label blue" style="display:block;margin-bottom:1rem;">04 — Fremtiden</span>
+      <h2>Veien videre —<br>fire muligheter</h2>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">01</div>
+        <div class="timeline-title">Regulering</div>
+        <p class="timeline-text">EUs AI-forordning (AI Act) trådte i kraft i 2024 og er verdens første helhetlige AI-lovgivning. Den klassifiserer systemer etter risiko og setter grenser for overvåking, biometri og autonome våpen. I 2026 er full håndhevelse i gang.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">02</div>
+        <div class="timeline-title">Åpen AI</div>
+        <p class="timeline-text">Åpne modeller demokratiserer tilgang, men øker også risikoen for misbruk. I 2026 er debatten om åpenhet kontra sikkerhet mer aktuell enn noen gang — etter at flere åpne modeller har blitt brukt til å produsere skadelig innhold.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">03</div>
+        <div class="timeline-title">Grønn AI</div>
+        <p class="timeline-text">Forskning på energieffektive modeller, fornybar drift av datasentre og AI for klimaoptimalisering er i rask vekst. Flere store teknologiselskaper har i 2026 inngått avtaler om kjernekraft for å møte energibehovet.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">04</div>
+        <div class="timeline-title">Menneskelig kontroll</div>
+        <p class="timeline-text">Det avgjørende spørsmålet i 2026: Hvem bestemmer? Teknologien er ikke nøytral — dens konsekvenser avhenger av hvem som eier, trener og regulerer systemene vi overlater stadig mer makt til.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section class="video-section">
+  <div class="video-inner">
+    <div class="video-header">
+      <h2>Se det med egne øyne —<br>AI forklart</h2>
+      <p>Denne videoen gir en grundig og tilgjengelig innføring i hva kunstig intelligens faktisk er, hvordan det fungerer og hvilke konsekvenser det kan få for samfunnet vårt.</p>
+    </div>
+    <div class="video-wrap">
+      <iframe
+        src="https://www.youtube.com/embed/FLcrvMfHUJM"
+        title="AI forklart — kunstig intelligens og samfunnet"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">AI & Verden</div>
+        <p class="footer-desc">En opplysningsside om kunstig intelligens og dens påvirkning på samfunn, enkeltmennesker og natur. Informasjonen er basert på aktuelle forskningsfunn og ekspertanalyser.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Temaer</h4>
+        <ul>
+          <li>Samfunn & Makt</li>
+          <li>Arbeidsliv</li>
+          <li>Helse & Medisin</li>
+          <li>Klima & Energi</li>
+          <li>Rettferdighet</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Ressurser</h4>
+        <ul>
+          <li>EU AI Act</li>
+          <li>FNs AI-policy</li>
+          <li>Norsk AI-strategi</li>
+          <li>Forskningsartikler</li>
+          <li>Ordbok</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 AI & Verden — Opplysning om kunstig intelligens</span>
+      <span>Laget for å informere, ikke for å selge</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
